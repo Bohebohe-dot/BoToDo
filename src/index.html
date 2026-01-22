@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="简洁高效的个人任务管理工具">
+    <title>薄荷待办</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Google Fonts - Inter 字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- 左侧边栏 - 导航 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1 class="app-logo">
+                    <span class="logo-icon">🌿</span>
+                    <span class="logo-text">薄荷待办</span>
+                </h1>
+            </div>
+
+            <!-- 智能视图 -->
+            <nav class="nav-section">
+                <div class="nav-title">智能视图</div>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-view="today">
+                        <span class="nav-icon">📅</span>
+                        <span class="nav-label">今天</span>
+                        <span class="nav-count" id="count-today">0</span>
+                    </li>
+                    <li class="nav-item" data-view="week">
+                        <span class="nav-icon">📆</span>
+                        <span class="nav-label">最近 7 天</span>
+                        <span class="nav-count" id="count-week">0</span>
+                    </li>
+                    <li class="nav-item" data-view="later">
+                        <span class="nav-icon">🗓️</span>
+                        <span class="nav-label">更远</span>
+                        <span class="nav-count" id="count-later">0</span>
+                    </li>
+                    <li class="nav-item" data-view="inbox">
+                        <span class="nav-icon">📥</span>
+                        <span class="nav-label">收集箱</span>
+                        <span class="nav-count" id="count-inbox">0</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 清单列表 -->
+            <nav class="nav-section">
+                <div class="nav-title">
+                    <span>清单</span>
+                    <button class="btn-icon" id="btn-add-list" title="新建清单">+</button>
+                </div>
+                <ul class="nav-list" id="list-container">
+                    <!-- 清单项会通过 JS 动态生成 -->
+                </ul>
+            </nav>
+
+            <!-- 标签 -->
+            <nav class="nav-section">
+                <div class="nav-title">
+                    <span>标签</span>
+                    <button class="btn-icon" id="btn-add-tag" title="新建标签">+</button>
+                </div>
+                <ul class="nav-list" id="tag-container">
+                    <!-- 标签项会通过 JS 动态生成 -->
+                </ul>
+            </nav>
+
+            <!-- 底部分割线和归档视图 -->
+            <div class="sidebar-footer">
+                <div class="nav-divider"></div>
+                <nav class="nav-section">
+                    <ul class="nav-list">
+                        <li class="nav-item" data-view="completed">
+                            <span class="nav-icon">✅</span>
+                            <span class="nav-label">已完成</span>
+                            <span class="nav-count" id="count-completed">0</span>
+                        </li>
+                        <li class="nav-item" data-view="trash">
+                            <span class="nav-icon">🗑️</span>
+                            <span class="nav-label">已删除</span>
+                            <span class="nav-count" id="count-trash">0</span>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- 数据备份功能 -->
+                <div class="backup-actions">
+                    <button class="backup-btn" id="btn-export-data" title="导出数据备份">
+                        <span class="backup-icon">📤</span>
+                        <span class="backup-label">导出数据</span>
+                    </button>
+                    <button class="backup-btn" id="btn-import-data" title="导入数据备份">
+                        <span class="backup-icon">📥</span>
+                        <span class="backup-label">导入数据</span>
+                    </button>
+                    <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                </div>
+            </div>
+        </aside>
+
+        <!-- 中间区域 - 任务列表 -->
+        <main class="task-list-panel" id="task-list-panel">
+            <header class="panel-header">
+                <h2 class="panel-title" id="current-view-title">今天</h2>
+                <div class="panel-actions">
+                    <button class="btn-icon" id="btn-sort" title="排序">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                            <path
+                                d="M3 2a1 1 0 011-1h8a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h8a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 添加任务输入框 -->
+            <div class="add-task-container">
+                <input type="text" class="add-task-input" id="add-task-input" placeholder="添加任务，按回车确认..."
+                    autocomplete="off">
+            </div>
+
+            <!-- 待完成任务列表 -->
+            <div class="task-section">
+                <ul class="task-list" id="pending-tasks">
+                    <!-- 任务卡片会通过 JS 动态生成 -->
+                </ul>
+            </div>
+
+            <!-- 已完成任务列表（可折叠） -->
+            <div class="task-section completed-section">
+                <div class="section-header" id="completed-header">
+                    <span class="toggle-icon">▼</span>
+                    <span>已完成</span>
+                    <span class="completed-count" id="completed-count">0</span>
+                </div>
+                <ul class="task-list collapsed" id="completed-tasks">
+                    <!-- 已完成任务会通过 JS 动态生成 -->
+                </ul>
+            </div>
+        </main>
+
+        <!-- 右侧面板 - 任务详情 -->
+        <aside class="detail-panel hidden" id="detail-panel">
+            <header class="detail-header">
+                <h3>任务详情</h3>
+                <button class="btn-icon btn-close" id="btn-close-detail" title="关闭">×</button>
+            </header>
+
+            <div class="detail-content">
+                <!-- 任务标题 -->
+                <div class="detail-field">
+                    <input type="text" class="detail-title-input" id="detail-title" placeholder="任务标题">
+                </div>
+
+                <!-- 截止日期 -->
+                <div class="detail-field">
+                    <label class="detail-label">
+                        <span class="label-icon">📅</span>
+                        截止日期
+                    </label>
+                    <div class="detail-value">
+                        <input type="date" id="detail-due-date" class="date-input">
+                        <span class="due-status" id="due-status"></span>
+                    </div>
+                </div>
+
+                <!-- 优先级 -->
+                <div class="detail-field">
+                    <label class="detail-label">
+                        <span class="label-icon">🚩</span>
+                        优先级
+                    </label>
+                    <div class="priority-selector" id="priority-selector">
+                        <button class="priority-btn" data-priority="none" title="无">—</button>
+                        <button class="priority-btn low" data-priority="low" title="低">●</button>
+                        <button class="priority-btn medium" data-priority="medium" title="中">●</button>
+                        <button class="priority-btn high" data-priority="high" title="高">●</button>
+                    </div>
+                </div>
+
+                <!-- 标签 -->
+                <div class="detail-field">
+                    <label class="detail-label">
+                        <span class="label-icon">🏷️</span>
+                        标签
+                    </label>
+                    <div class="tags-container" id="detail-tags">
+                        <button class="btn-add-tag" id="btn-add-task-tag">+ 添加标签</button>
+                    </div>
+                </div>
+
+                <!-- 所属清单 -->
+                <div class="detail-field">
+                    <label class="detail-label">
+                        <span class="label-icon">📋</span>
+                        清单
+                    </label>
+                    <button class="list-selector" id="detail-list-selector">
+                        <span class="list-color" id="detail-list-color"></span>
+                        <span class="list-name" id="detail-list-name">默认清单</span>
+                        <span class="chevron">▼</span>
+                    </button>
+                </div>
+
+                <!-- 备注 -->
+                <div class="detail-field">
+                    <label class="detail-label">
+                        <span class="label-icon">📝</span>
+                        备注
+                    </label>
+                    <textarea class="detail-notes" id="detail-notes" placeholder="添加备注..." rows="4"></textarea>
+                </div>
+            </div>
+
+            <!-- 底部操作栏 -->
+            <footer class="detail-footer">
+                <button class="btn btn-danger" id="btn-delete-task">
+                    <span>🗑️</span> 删除任务
+                </button>
+            </footer>
+        </aside>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <div class="modal hidden" id="delete-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <h3 class="modal-title">确认删除</h3>
+            <p class="modal-message">确定要删除这个任务吗？此操作不可撤销。</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-cancel-delete">取消</button>
+                <button class="btn btn-danger" id="btn-confirm-delete">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建清单弹窗 -->
+    <div class="modal hidden" id="list-modal">
+        <div class="modal-backdrop" data-close="list-modal"></div>
+        <div class="modal-content">
+            <h3 class="modal-title" id="list-modal-title">新建清单</h3>
+            <div class="form-field">
+                <label class="form-label">清单名称</label>
+                <input type="text" class="form-input" id="list-name-input" placeholder="输入清单名称" autocomplete="off">
+            </div>
+            <div class="form-field">
+                <label class="form-label">选择颜色</label>
+                <div class="color-picker" id="list-color-picker">
+                    <button class="color-option active" data-color="#6366F1" style="background-color: #6366F1"></button>
+                    <button class="color-option" data-color="#8B5CF6" style="background-color: #8B5CF6"></button>
+                    <button class="color-option" data-color="#EC4899" style="background-color: #EC4899"></button>
+                    <button class="color-option" data-color="#EF4444" style="background-color: #EF4444"></button>
+                    <button class="color-option" data-color="#F59E0B" style="background-color: #F59E0B"></button>
+                    <button class="color-option" data-color="#10B981" style="background-color: #10B981"></button>
+                    <button class="color-option" data-color="#06B6D4" style="background-color: #06B6D4"></button>
+                    <button class="color-option" data-color="#3B82F6" style="background-color: #3B82F6"></button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-cancel-list">取消</button>
+                <button class="btn btn-primary" id="btn-save-list">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建标签弹窗 -->
+    <div class="modal hidden" id="tag-modal">
+        <div class="modal-backdrop" data-close="tag-modal"></div>
+        <div class="modal-content">
+            <h3 class="modal-title" id="tag-modal-title">新建标签</h3>
+            <div class="form-field">
+                <label class="form-label">标签名称</label>
+                <input type="text" class="form-input" id="tag-name-input" placeholder="输入标签名称" autocomplete="off">
+            </div>
+            <div class="form-field">
+                <label class="form-label">选择颜色</label>
+                <div class="color-picker" id="tag-color-picker">
+                    <button class="color-option active" data-color="#6366F1" style="background-color: #6366F1"></button>
+                    <button class="color-option" data-color="#8B5CF6" style="background-color: #8B5CF6"></button>
+                    <button class="color-option" data-color="#EC4899" style="background-color: #EC4899"></button>
+                    <button class="color-option" data-color="#EF4444" style="background-color: #EF4444"></button>
+                    <button class="color-option" data-color="#F59E0B" style="background-color: #F59E0B"></button>
+                    <button class="color-option" data-color="#10B981" style="background-color: #10B981"></button>
+                    <button class="color-option" data-color="#06B6D4" style="background-color: #06B6D4"></button>
+                    <button class="color-option" data-color="#3B82F6" style="background-color: #3B82F6"></button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-cancel-tag">取消</button>
+                <button class="btn btn-primary" id="btn-save-tag">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 标签选择弹出层（任务详情用） -->
+    <div class="popover hidden" id="tag-popover">
+        <div class="popover-header">
+            <span>选择标签</span>
+            <button class="btn-icon btn-close" id="btn-close-tag-popover">×</button>
+        </div>
+        <div class="popover-body">
+            <ul class="tag-select-list" id="tag-select-list">
+                <!-- 通过 JS 动态生成 -->
+            </ul>
+            <button class="btn-link" id="btn-create-tag-in-popover">+ 创建新标签</button>
+        </div>
+    </div>
+
+    <!-- 清单选择弹出层（任务详情用） -->
+    <div class="popover hidden" id="list-popover">
+        <div class="popover-header">
+            <span>选择清单</span>
+            <button class="btn-icon btn-close" id="btn-close-list-popover">×</button>
+        </div>
+        <div class="popover-body">
+            <ul class="list-select-list" id="list-select-list">
+                <!-- 通过 JS 动态生成 -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- 右键菜单 -->
+    <div class="context-menu hidden" id="context-menu">
+        <button class="context-menu-item" data-action="edit">✏️ 编辑</button>
+        <button class="context-menu-item danger" data-action="delete">🗑️ 删除</button>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

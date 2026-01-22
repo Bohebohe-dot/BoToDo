@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药店门店匹配打标流程图</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .page-break {
+                page-break-before: always;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #95a5a6;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        h3 {
+            color: #7f8c8d;
+            margin-top: 20px;
+        }
+
+        .mermaid {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+        }
+
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+        }
+
+        .print-button:hover {
+            background: #2980b9;
+        }
+
+        @media print {
+            .print-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="print-button" onclick="window.print()">打印/保存为 PDF</button>
+    <div id="content"></div>
+
+    <!-- Markdown 内容 -->
+    <script id="markdown-source" type="text/markdown"># 药店门店匹配打标流程图
+
+## 整体流程概览
+
+```mermaid
+flowchart TD
+    Start([开始]) --> Config[参数配置]
+    Config --> DataPrep[数据准备阶段]
+    DataPrep --> Match[匹配处理阶段]
+    Match --> DupMap{是否做重复映射?}
+    DupMap -->|是| DupMapping[重复门店映射]
+    DupMap -->|否| Label[打标逻辑]
+    DupMapping --> Label
+    Label --> Mode{运行模式?}
+    Mode -->|create| SaveCreate[存储结果 - 新建]
+    Mode -->|update| SaveUpdate[存储结果 - 更新]
+    SaveCreate --> DupSrc[重复判断依据分析]
+    SaveUpdate --> DupSrc
+    DupSrc --> SupStore[补采门店处理]
+    SupStore --> Output[生成出数临时表]
+    Output --> End([结束])
+```
+
+<div class="page-break"></div>
+
+## 详细流程分解
+
+### 1. 参数配置阶段
+
+```mermaid
+flowchart LR
+    A[参数配置] --> B[项目 ID<br/>版本号]
+    A --> C[标志位设置]
+    C --> C1["var_add_access_flag<br/>(是否默认补准入)"]
+    C --> C2["var_dup_store_map_flag<br/>(是否做重复映射)"]
+    C --> C3["var_dup_select_type<br/>(重复保留规则)"]
+    C --> C4["var_run_mode<br/>(create/update)"]
+```
+
+<div class="page-break"></div>
+
+### 2. 数据准备阶段
+
+```mermaid
+flowchart TD
+    A[数据准备] --> B[药店通主数据整理]
+    B --> B1[lxm_pharmacy_temp<br/>基表]
+    B --> B2[lxm_ydt_temp1<br/>主要字段]
+    
+    A --> C[机构表数据加载]
+    C --> C1[dws_cp_hin_base_temp]
+    C --> C2[更新成立时间<br/>init_found_time]
+    
+    A --> D[门店清洗结果]
+    D --> D1[lxm_store_clean_result]
+    
+    A --> E[上个批次结果]
+    E --> E1[lxm_temp2_last_version]
+```
+
+<div class="page-break"></div>
+
+### 3. 匹配处理阶段
+
+```mermaid
+flowchart TD
+    A[匹配处理] --> B[获取初始匹配结果<br/>lxm_match_result_temp]
+    
+    B --> C[修正已合并的 standard_id]
+    C --> C1["调整为 history_id 匹配"]
+    C --> C2["工商状态为空<br/>调整为 repeat_tag 匹配"]
+    C --> C3["已下架 standard_id 置空"]
+    
+    C3 --> D[补充 standard_id 匹配]
+    D --> D1["机构表 name 匹配"]
+    D --> D2["机构表 standard_name 匹配"]
+    
+    D2 --> E[药店通表补充匹配]
+    E --> E1["名称+城市匹配"]
+    E --> E2["仅名称匹配"]
+    E --> E3["按机构表名称匹配"]
+    
+    E3 --> F[生成标签字段<br/>lxm_temp1]
+    F --> F1["修改机构标签<br/>(连锁企业判定)"]
+```
+
+<div class="page-break"></div>
+
+### 4. 重复门店映射阶段
+
+```mermaid
+flowchart TD
+    A{var_dup_store_map_flag = 1?} -->|是| B[重复门店映射]
+    A -->|否| Z[跳过映射]
+    
+    B --> C[映射到准入门店]
+    C --> C1["优先级规则:<br/>1. 地址匹配<br/>2. priority<br/>3. company_standard_id"]
+    
+    C1 --> D[映射到客户门店]
+    D --> D1["优先级规则:<br/>1. 在营状态<br/>2. 药店标签<br/>3. 地址匹配<br/>4. 批次<br/>5. priority"]
+    
+    D1 --> E[成立时间区间内设置<br/>company_standard_id]
+    E --> F[客户补准入门店设置]
+    
+    F --> G[整合信息<br/>lxm_temp2]
+```
+
+<div class="page-break"></div>
+
+### 5. 打标逻辑阶段
+
+```mermaid
+flowchart TD
+    A[打标逻辑] --> B{standard_id 是否为空?}
+    B -->|是| B1["无法匹配"]
+    B -->|否| C{是否非标准门店?}
+    
+    C -->|是| C1["非中康标准门店"]
+    C1 --> C2["判断依据:<br/>1. 非药店标签<br/>2. 便利店/电商等<br/>3. 批发/制药企业"]
+    
+    C -->|否| D{是否有重复?}
+    D -->|是| D1["重复门店判定"]
+    D1 --> D2["选择保留门店<br/>(潜力赋值)"]
+    D1 --> D3["其他重复门店<br/>(潜力为空)"]
+    
+    D -->|否| E{是否药店通准入<br/>或客户补准入?}
+    E -->|是| E1["在营药店，唯一匹配"]
+    
+    E -->|否| F{var_add_access_flag = 1?}
+    F -->|是| F1[补准入判定]
+    F1 --> F2["符合条件:<br/>1. 药店标签<br/>2. 在营状态<br/>3. 成立时间≤period<br/>4. 有许可证/定点编码"]
+    F2 -->|是| E1
+    F2 -->|否| G[非准入判定]
+    
+    F -->|否| G
+    G --> H{工商状态?}
+    H -->|注销/吊销/停业| H1["门店已注销"]
+    H -->|成立时间>period| H2["202509后新成立门店"]
+    H -->|其他| H3["疑似非真实在营药店"]
+```
+
+#### 5.1 重复门店保留优先级规则
+
+当存在重复门店时，按以下优先级顺序选择保留门店（`row_number() over(partition by company_standard_id order by ...)`）：
+
+| 优先级 | 规则 | 说明 |
+|--------|------|------|
+| 1 | `standard_id = company_standard_id` | 优先保留原始匹配的 standard_id |
+| 2 | `是否客户补准入门店 = '是'` | 客户指定的补准入门店优先 |
+| 3 | `business_status!~ '注销\|吊销\|停业'` | 在营状态门店优先 |
+| 4 | `found_time desc` | 成立时间晚的优先（更新的门店） |
+| 5 | `storename_clean = ydt_name` | 客户门店名称与药店通名称一致优先 |
+| 6 | `match_type ~ '精准'` | 精准匹配类型优先 |
+| 7 | `批次` | 批次号排序（较早批次优先） |
+| 8 | `storename_clean = latest_name` | 客户门店名称与最新机构名称一致优先 |
+| 9 | `address_clean is not null` | 有地址信息的优先 |
+| 10 | `store_id` | 最后按 store_id 排序确保稳定性 |
+
+> [!IMPORTANT]
+> **特殊情况处理**：
+> - 当 `var_dup_select_type = 1` 时，在优先级 1 之前插入 `init_output_store desc`（优先保留上个版本的准入门店）
+> - 当 `var_dup_select_type = 2` 时，在优先级 1 之前插入 `target_output_store desc`（优先保留客户指定保留的门店）
+
+<div class="page-break"></div>
+
+### 6. 运行模式处理
+
+```mermaid
+flowchart TD
+    A{var_run_mode} -->|create| B[CREATE 模式]
+    A -->|update| C[UPDATE 模式]
+    
+    B --> B1{var_dup_select_type}
+    B1 -->|0| B2["默认规则选择保留门店"]
+    B1 -->|1| B3["优先保留上个版本准入门店"]
+    B1 -->|2| B4["优先保留客户指定门店"]
+    
+    B2 --> B5[存储到<br/>edw.sales_potential_project_store_match_result]
+    B3 --> B5
+    B4 --> B5
+    
+    C --> C1[从上个批次补插入<br/>需要更新的部分]
+    C1 --> C2{var_add_access_flag = 1?}
+    C2 -->|是| C3["补插客户指定准入门店"]
+    C2 -->|否| C4[更新重复门店信息]
+    C3 --> C4
+    
+    C4 --> C5{var_dup_select_type}
+    C5 -->|1| C6["优先保留上个版本准入门店"]
+    C5 -->|2| C7["补插历史批次<br/>+优先保留客户指定门店"]
+    
+    C6 --> C8[存储结果 + 合并历史数据]
+    C7 --> C8
+```
+
+<div class="page-break"></div>
+
+### 7. 重复判断依据分析
+
+```mermaid
+flowchart TD
+    A[重复判断依据分析] --> B[匹配类型判断]
+    B --> B1["现用名匹配与曾用名匹配"]
+    B --> B2["现用名匹配与信用代码匹配"]
+    B --> B3["曾用名匹配"]
+    B --> B4["店名相似"]
+    
+    B --> C[客户信息判断]
+    C --> C1["社会信用代码相同"]
+    C --> C2["店名相同"]
+    C --> C3["地址相同"]
+    
+    C --> D[历史信息判断]
+    D --> D1["历史医保编码相同"]
+    D --> D2["历史 qcc_ent_id 相同"]
+    D --> D3["人工维护"]
+    
+    D --> E[规整重复原因<br/>dup_src2]
+    E --> E1["现用名匹配与曾用名匹配"]
+    E --> E2["历史医保编码相同"]
+    E --> E3["店名相同"]
+    E --> E4["地址相同"]
+    E --> E5["店名和地址相似"]
+    E --> E6["其他复杂判断情形"]
+    
+    E --> F[存储到<br/>edw.sales_potential_project_dup_store_src]
+```
+
+<div class="page-break"></div>
+
+### 8. 数据输出
+
+```mermaid
+flowchart LR
+    A[数据输出] --> B[补采门店表<br/>edw.sales_potential_project_sup_store]
+    A --> C[出数临时表 1<br/>lxm_match_temp1<br/>匹配结果表]
+    A --> D[出数临时表 2<br/>lxm_match_dup_temp1<br/>重复判断依据表]
+```
+
+<div class="page-break"></div>
+
+## 核心表关系
+
+```mermaid
+erDiagram
+    lxm_store_clean_result ||--o{ lxm_match_result_temp : "清洗结果"
+    lxm_match_result_temp ||--|| lxm_temp1 : "匹配+标签字段"
+    lxm_temp1 ||--|| lxm_temp2 : "整合信息+打标"
+    lxm_temp2 ||--|| edw_match_result : "最终结果"
+    lxm_temp2 ||--o{ lxm_dup_store : "重复门店"
+    lxm_dup_store ||--|| edw_dup_src : "重复依据"
+    
+    lxm_pharmacy_temp ||--o{ lxm_ydt_temp1 : "药店通数据"
+    dws_cp_hin_base_temp ||--o{ lxm_match_result_temp : "机构表"
+    lxm_temp2_last_version ||--o{ lxm_temp2 : "历史批次"
+```
+
+<div class="page-break"></div>
+
+## 关键决策点总结
+
+| 决策点 | 参数 | 影响 |
+|--------|------|------|
+| 是否补准入 | `var_add_access_flag` | 决定是否对满足条件的非药店通门店进行准入 |
+| 是否重复映射 | `var_dup_store_map_flag` | 决定是否将重复门店映射到准入门店 |
+| 重复保留规则 | `var_dup_select_type` | 0=默认规则 / 1=保留上版本 / 2=保留客户指定 |
+| 运行模式 | `var_run_mode` | create=全新创建 / update=增量更新 |
+    </script>
+
+    <script>
+        // 初始化 Mermaid
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'default',
+            flowchart: {
+                curve: 'basis',
+                padding: 20
+            }
+        });
+
+        // 渲染 Markdown
+        async function renderContent() {
+            const contentDiv = document.getElementById('content');
+            const markdownSource = document.getElementById('markdown-source');
+            const markdownContent = markdownSource.textContent;
+
+            // 先用 marked 转换 Markdown
+            const html = marked.parse(markdownContent);
+            contentDiv.innerHTML = html;
+
+            // 然后查找并渲染所有 Mermaid 图表
+            const mermaidBlocks = contentDiv.querySelectorAll('code.language-mermaid');
+
+            for (let i = 0; i < mermaidBlocks.length; i++) {
+                const block = mermaidBlocks[i];
+                const pre = block.parentElement;
+                const mermaidCode = block.textContent;
+
+                // 创建新的 div 来渲染 mermaid
+                const mermaidDiv = document.createElement('div');
+                mermaidDiv.className = 'mermaid';
+                mermaidDiv.textContent = mermaidCode;
+
+                // 替换 pre 元素
+                pre.parentNode.replaceChild(mermaidDiv, pre);
+            }
+
+            // 渲染所有 Mermaid 图表
+            await mermaid.run({
+                querySelector: '.mermaid'
+            });
+        }
+
+        // 页面加载完成后渲染
+        window.addEventListener('load', renderContent);
+    </script>
+</body>
+
+</html>

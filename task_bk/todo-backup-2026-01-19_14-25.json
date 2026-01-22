@@ -1,0 +1,213 @@
+{
+  "version": "1.3",
+  "exportDate": "2026-01-19T06:25:18.863Z",
+  "tasks": [
+    {
+      "id": "mkks61qepvlebimbgco",
+      "title": "完整测试-任务A",
+      "completed": false,
+      "deleted": false,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768803891782,
+      "updatedAt": 1768803891782
+    },
+    {
+      "id": "mkkrudz76htmp9n6sqm",
+      "title": "备份测试任务",
+      "completed": false,
+      "deleted": false,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768803347779,
+      "updatedAt": 1768803369940
+    },
+    {
+      "id": "mkkrdfw1erkdpxfv7qa",
+      "title": "测试导出导入",
+      "completed": false,
+      "deleted": true,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768802557105,
+      "updatedAt": 1768802674411,
+      "deletedAt": 1768802674411
+    },
+    {
+      "id": "mkkqs36qrk15dx65fz",
+      "title": "Test Task for Checkbox",
+      "completed": true,
+      "deleted": false,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768801560866,
+      "updatedAt": 1768801566483
+    },
+    {
+      "id": "mkkqhduzy70ldkns6wj",
+      "title": "测试无日期",
+      "completed": true,
+      "deleted": false,
+      "priority": "none",
+      "dueDate": null,
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768801061483,
+      "updatedAt": 1768801987584
+    },
+    {
+      "id": "mkkqh1eej3h2qf7zsaq",
+      "title": "今天的任务1",
+      "completed": true,
+      "deleted": false,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768801045334,
+      "updatedAt": 1768801954251
+    },
+    {
+      "id": "mkkq8d3n8op6ckbv8gu",
+      "title": "有日期的任务",
+      "completed": false,
+      "deleted": false,
+      "priority": "none",
+      "dueDate": null,
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768800640595,
+      "updatedAt": 1768800727956
+    },
+    {
+      "id": "mkkq62uatcpmqjx7i2q",
+      "title": "无日期任务",
+      "completed": false,
+      "deleted": false,
+      "priority": "none",
+      "dueDate": null,
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768800533986,
+      "updatedAt": 1768800533986
+    },
+    {
+      "id": "mkkq5t5oqb50hsndooo",
+      "title": "今天的任务",
+      "completed": false,
+      "deleted": true,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768800521433,
+      "updatedAt": 1768800591419,
+      "deletedAt": 1768800591419
+    },
+    {
+      "id": "mkkpmupc7anozm5m3qp",
+      "title": "做一个手指数量-映射图片数量游戏",
+      "completed": false,
+      "priority": "low",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768799636976,
+      "updatedAt": 1768800754105
+    },
+    {
+      "id": "mkkpj248oka0p1154l",
+      "title": "完成项目报告",
+      "completed": true,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [
+        "mkkpisjdui5tkpf7o8b"
+      ],
+      "notes": "",
+      "createdAt": 1768799459960,
+      "updatedAt": 1768799693732
+    },
+    {
+      "id": "mkkmp8pjyg2fd3supfh",
+      "title": "测试任务 2",
+      "completed": true,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768794709591,
+      "updatedAt": 1768794724144
+    },
+    {
+      "id": "mkkmp0q9ovwxq37yy",
+      "title": "测试任务 1",
+      "completed": true,
+      "priority": "none",
+      "dueDate": "2026-01-26",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768794699249,
+      "updatedAt": 1768802093156
+    },
+    {
+      "id": "mkkmorp4ug2hm9s59t",
+      "title": "薄荷待办",
+      "completed": true,
+      "priority": "none",
+      "dueDate": "2026-01-19",
+      "listId": "default",
+      "tagIds": [],
+      "notes": "",
+      "createdAt": 1768794687544,
+      "updatedAt": 1768799694584
+    }
+  ],
+  "lists": [
+    {
+      "id": "default",
+      "name": "默认清单",
+      "color": "#6366F1",
+      "order": 0
+    },
+    {
+      "id": "mkkpih66x6u59zgif3",
+      "name": "工作任务",
+      "color": "#EF4444",
+      "order": 1
+    }
+  ],
+  "tags": [
+    {
+      "id": "mkkpisjdui5tkpf7o8b",
+      "name": "个人",
+      "color": "#6366F1"
+    },
+    {
+      "id": "mkkqb14kovv2zcrb81i",
+      "name": "温言",
+      "color": "#10B981"
+    }
+  ]
+}
